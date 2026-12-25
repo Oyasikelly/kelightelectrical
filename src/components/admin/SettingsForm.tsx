@@ -23,7 +23,7 @@ const FIELDS: { name: keyof BusinessSettings; label: string; hint?: string; wide
 
 // Only shown once migration 0004 has added these columns.
 const SIGNATORY: typeof FIELDS = [
-	{ name: "signatory_name", label: "Name under signature", hint: "Printed on certificates, under your signature." },
+	{ name: "signatory_name", label: "Name under signature", hint: "Printed under your signature on certificates, invoices and receipts." },
 	{ name: "signatory_title", label: "Title under signature", hint: "e.g. Chief Executive Officer" },
 ];
 

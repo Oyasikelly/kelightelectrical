@@ -127,7 +127,7 @@ export default function SignatureUpload({ current }: { current: string }) {
 				)}
 				{!preview && current && (
 					<button type="button" disabled={pending} className={buttonClass.danger}
-						onClick={() => window.confirm("Remove your signature? Certificates will show a blank line to sign by hand.") &&
+						onClick={() => window.confirm("Remove your signature? Certificates, invoices and receipts will show a blank line to sign by hand.") &&
 							start(async () => setResult(await saveSignature("")))}>
 						Remove
 					</button>

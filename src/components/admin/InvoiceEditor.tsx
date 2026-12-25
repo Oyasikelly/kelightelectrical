@@ -55,7 +55,7 @@ export default function InvoiceEditor({ job, items, paidToDate }: { job: Job; it
 					<input type="date" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} className={inputClass} />
 				</Field>
 				<Field label="Payment due" hint="Leave empty to use the payment terms from Business details.">
-					<input type="date" value={paymentDue} onChange={(e) => setPaymentDue(e.target.value)} className={inputClass} />
+					<input type="date" value={paymentDue} min={invoiceDate || undefined} onChange={(e) => setPaymentDue(e.target.value)} className={inputClass} />
 				</Field>
 			</div>
 

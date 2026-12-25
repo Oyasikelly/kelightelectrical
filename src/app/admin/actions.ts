@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, requireAdmin } from "@/lib/supabase-server";
+import { checkAmount, checkDate, notBefore, notInFuture } from "@/lib/accounting/validate";
+import { todayISO, formatDate } from "@/lib/accounting/format";
 
 // ─── Small parsing helpers ───────────────────────────────────────────────────
 const text = (fd: FormData, key: string) => {
@@ -67,6 +69,25 @@ export async function saveSettings(_: ActionResult | null, fd: FormData): Promis
 function jobFields(fd: FormData) {
 	const customer_name = text(fd, "customer_name");
 	if (!customer_name) throw new Error("Customer name is required.");
+	const quoted_on = checkDate(text(fd, "quoted_on"), "Quoted date");
+	const started_on = checkDate(text(fd, "started_on"), "Start date");
+	const finished_on = checkDate(text(fd, "finished_on"), "Finish date");
+	const status = text(fd, "status") ?? "quoted";
+	if (!["quoted", "in_progress", "completed", "cancelled"].includes(status)) throw new Error("Unknown status.");
+	notBefore(started_on, quoted_on, "Start date", "Quoted date");
+	notBefore(finished_on, started_on, "Finish date", "Start date");
+	notBefore(finished_on, quoted_on, "Finish date", "Quoted date");
+	if (quoted_on && quoted_on > todayISO()) throw new Error(`Quoted date (${formatDate(quoted_on)}) is in the future.`);
+	if (finished_on && finished_on > todayISO()) {
+		throw new Error(`Finish date (${formatDate(finished_on)}) is in the future. Fill it in once the job is actually finished.`);
+	}
+	if (status === "completed" && !finished_on) throw new Error("A completed job needs its finish date.");
+	if ((status === "in_progress" || status === "completed") && !started_on) throw new Error("Add the date the job started.");
+	if (started_on && started_on > todayISO() && status !== "quoted") {
+		throw new Error(`Start date (${formatDate(started_on)}) is in the future, so the job can't be in progress or completed yet.`);
+	}
+	const agreed_price = text(fd, "agreed_price") ? num(fd, "agreed_price") : null;
+	if (agreed_price !== null) checkAmount(agreed_price, "Agreed price", { allowZero: true });
 	return {
 		customer_name,
 		customer_phone: text(fd, "customer_phone"),
@@ -75,11 +96,11 @@ function jobFields(fd: FormData) {
 		site_address: text(fd, "site_address"),
 		customer_reference: text(fd, "customer_reference"),
 		work_description: text(fd, "work_description"),
-		quoted_on: text(fd, "quoted_on"),
-		agreed_price: text(fd, "agreed_price") ? num(fd, "agreed_price") : null,
-		started_on: text(fd, "started_on"),
-		finished_on: text(fd, "finished_on"),
-		status: text(fd, "status") ?? "quoted",
+		quoted_on,
+		agreed_price,
+		started_on,
+		finished_on,
+		status,
 		notes: text(fd, "notes"),
 	};
 }
@@ -140,14 +161,24 @@ export async function saveInvoice(jobId: string, payload: InvoicePayload): Promi
 			.filter((i) => i.description !== "");
 		for (const i of items) {
 			if (!(i.quantity > 0)) throw new Error(`Quantity for "${i.description}" must be more than 0.`);
-			if (!(i.rate >= 0)) throw new Error(`Rate for "${i.description}" cannot be negative.`);
+			checkAmount(i.rate, `Rate for "${i.description}"`, { allowZero: true });
 		}
+		const invoice_date = checkDate(payload.invoice_date || null, "Invoice date");
+		const payment_due = checkDate(payload.payment_due || null, "Payment due date");
+		notBefore(payment_due, invoice_date, "Payment due date", "Invoice date");
+		const sc = Number(payload.service_charge) || 0, disc = Number(payload.discount) || 0, wht = Number(payload.expected_wht) || 0;
+		checkAmount(sc, "Service charge", { allowZero: true });
+		checkAmount(disc, "Discount", { allowZero: true });
+		checkAmount(wht, "Withholding tax", { allowZero: true });
+		const subtotal = items.reduce((t, i) => t + i.quantity * i.rate, 0);
+		if (disc > subtotal + sc) throw new Error("The discount is bigger than the invoice total.");
+		if (wht > subtotal + sc - disc) throw new Error("Withholding tax is bigger than the total due.");
 		check(await supabase.from("jobs").update({
-			invoice_date: payload.invoice_date || null,
-			payment_due: payload.payment_due || null,
-			service_charge: Number(payload.service_charge) || 0,
-			discount: Number(payload.discount) || 0,
-			expected_wht: Number(payload.expected_wht) || 0,
+			invoice_date,
+			payment_due,
+			service_charge: sc,
+			discount: disc,
+			expected_wht: wht,
 		}).eq("id", jobId));
 		check(await supabase.from("invoice_items").delete().eq("job_id", jobId));
 		if (items.length) {
@@ -170,8 +201,11 @@ export async function addPayment(_: ActionResult | null, fd: FormData): Promise<
 		const wht = kind === "payment" ? num(fd, "wht_amount") : 0;
 		const paid_on = text(fd, "paid_on");
 		if (!paid_on) throw new Error("Date is required.");
-		if (!(gross > 0)) throw new Error("Amount must be more than 0.");
-		if (wht < 0 || wht >= gross) throw new Error("WHT must be less than the amount.");
+		notInFuture(paid_on, "Payment date");
+		checkAmount(gross, "Amount");
+		checkAmount(wht, "WHT", { allowZero: true });
+		if (wht >= gross) throw new Error("WHT must be less than the amount.");
+		if (kind === "payment" && !jobId) throw new Error("Choose the job this payment is for.");
 		const row = check(await supabase.from("payments").insert({
 			kind,
 			job_id: jobId,
@@ -213,9 +247,10 @@ export async function addExpense(_: ActionResult | null, fd: FormData): Promise<
 		const amount = num(fd, "amount");
 		const share = num(fd, "business_share", 100);
 		if (!spent_on) throw new Error("Date is required.");
+		notInFuture(spent_on, "Date");
 		if (!description) throw new Error("Say what the money was for.");
 		if (!category_id) throw new Error("Choose a category.");
-		if (!(amount > 0)) throw new Error("Amount must be more than 0.");
+		checkAmount(amount, "Amount");
 		if (!(share > 0 && share <= 100)) throw new Error("Business share must be between 1 and 100%.");
 		check(await supabase.from("expenses").insert({
 			spent_on,
@@ -251,7 +286,8 @@ export async function addDrawing(_: ActionResult | null, fd: FormData): Promise<
 		const taken_on = text(fd, "taken_on");
 		const amount = num(fd, "amount");
 		if (!taken_on) throw new Error("Date is required.");
-		if (!(amount > 0)) throw new Error("Amount must be more than 0.");
+		notInFuture(taken_on, "Date");
+		checkAmount(amount, "Amount");
 		check(await supabase.from("drawings").insert({
 			taken_on,
 			amount,
@@ -274,10 +310,12 @@ export async function addTransfer(_: ActionResult | null, fd: FormData): Promise
 		const amount = num(fd, "amount");
 		const charge = num(fd, "charge");
 		if (!moved_on) throw new Error("Date is required.");
+		notInFuture(moved_on, "Date");
 		if (!from || !to) throw new Error("Choose both accounts.");
 		if (from === to) throw new Error("The two accounts must be different.");
-		if (!(amount > 0)) throw new Error("Amount must be more than 0.");
-		if (charge < 0) throw new Error("Charge cannot be negative.");
+		checkAmount(amount, "Amount");
+		checkAmount(charge, "Charge", { allowZero: true });
+		if (charge >= amount) throw new Error("The charge should be smaller than the amount moved.");
 		const description = text(fd, "description");
 		const t = check(await supabase.from("transfers")
 			.insert({ moved_on, from_account_id: from, to_account_id: to, amount, description })
@@ -311,7 +349,8 @@ export async function addPassThrough(_: ActionResult | null, fd: FormData): Prom
 		const matter = text(fd, "matter");
 		const party = text(fd, "party");
 		if (!occurred_on) throw new Error("Date is required.");
-		if (!(amount > 0)) throw new Error("Amount must be more than 0.");
+		notInFuture(occurred_on, "Date");
+		checkAmount(amount, "Amount");
 		if (!matter) throw new Error("Say what it is, e.g. \"Loan - Bro Roland\" or \"Uche group money\".");
 		if (!party) throw new Error("Say whose money it is.");
 		check(await supabase.from("pass_through").insert({
@@ -378,6 +417,8 @@ export async function saveAccount(_: ActionResult | null, fd: FormData): Promise
 			opening_balance: num(fd, "opening_balance"),
 			opening_date: text(fd, "opening_date"),
 		};
+		notInFuture(row.opening_date, "Opening balance date");
+		if (Math.abs(row.opening_balance) > 1_000_000_000) throw new Error("Opening balance is over ₦1 billion. Check for extra zeros.");
 		if (id) check(await supabase.from("accounts").update(row).eq("id", id));
 		else check(await supabase.from("accounts").insert({ ...row, sort: 100 }));
 		revalidatePath("/admin", "layout");
@@ -402,9 +443,15 @@ export async function updateStudent(studentId: string, _: ActionResult | null, f
 		const { supabase } = await requireAdmin();
 		const status = text(fd, "status");
 		if (status && !["pending", "accepted", "rejected", "completed"].includes(status)) throw new Error("Unknown status.");
-		const start_date = text(fd, "start_date");
-		const end_date = text(fd, "end_date");
-		if (start_date && end_date && end_date < start_date) throw new Error("End date is before the start date.");
+		const start_date = checkDate(text(fd, "start_date"), "Start date");
+		const end_date = checkDate(text(fd, "end_date"), "End date");
+		notBefore(end_date, start_date, "End date", "Start date");
+		if (status === "completed") {
+			if (!end_date) throw new Error("Add the end date before marking the placement completed.");
+			if (end_date > todayISO()) {
+				throw new Error(`The placement ends on ${formatDate(end_date)}, so it can't be marked completed yet.`);
+			}
+		}
 		check(await supabase.from("siwes_students").update({
 			...(status && { status }),
 			start_date,
@@ -423,7 +470,20 @@ export async function issueCertificate(studentId: string, _: ActionResult | null
 		const end_date = text(fd, "end_date");
 		const issued_on = text(fd, "issued_on");
 		if (!start_date || !end_date || !issued_on) throw new Error("Start, end and issue dates are required.");
-		if (end_date < start_date) throw new Error("End date is before the start date.");
+		checkDate(start_date, "Start date");
+		checkDate(end_date, "End date");
+		checkDate(issued_on, "Issue date");
+		notBefore(end_date, start_date, "End date", "Start date");
+		// A certificate says the training "has been completed", so it can only be issued after the last day.
+		if (end_date > todayISO()) {
+			throw new Error(`The training ends on ${formatDate(end_date)}. A certificate can only be issued after the training has finished.`);
+		}
+		notBefore(issued_on, end_date, "Issue date", "End date");
+		if (issued_on > todayISO()) throw new Error(`Issue date (${formatDate(issued_on)}) is in the future.`);
+		const student = check(await supabase.from("siwes_students").select("status").eq("id", studentId).single()) as { status: string };
+		if (student.status === "pending" || student.status === "rejected") {
+			throw new Error("Accept the student first (Decision → Accepted) before issuing a certificate.");
+		}
 		const existing = check(await supabase.from("certificates").select("certificate_no")
 			.eq("student_id", studentId).eq("revoked", false)) as { certificate_no: string }[];
 		if (existing.length) throw new Error(`Certificate ${existing[0].certificate_no} already exists. Revoke it first to issue a new one.`);
@@ -481,6 +541,6 @@ export async function saveSignature(dataUrl: string): Promise<ActionResult> {
 			throw new Error(error.message);
 		}
 		revalidatePath("/admin", "layout");
-		return dataUrl ? "Signature saved. It will appear on certificates." : "Signature removed.";
+		return dataUrl ? "Signature saved. It will appear on certificates, invoices and receipts." : "Signature removed.";
 	});
 }

@@ -39,6 +39,12 @@ export function CertificatePanel({ student, certificates }: { student: Student; 
 		<div className="space-y-4">
 			{active ? (
 				<div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm">
+					{active.issued_on < active.end_date && (
+						<p className="mb-3 rounded-md bg-amber-100 px-3 py-2 text-amber-900">
+							⚠ This certificate was issued on {formatDate(active.issued_on)}, before the training ended on {formatDate(active.end_date)}.
+							Revoke it, and issue a new one once the training has finished.
+						</p>
+					)}
 					<p className="font-semibold text-emerald-800">Certificate {active.certificate_no}</p>
 					<p className="text-emerald-700">
 						{formatDate(active.start_date)} – {formatDate(active.end_date)} · issued {formatDate(active.issued_on)} · code{" "}
@@ -57,6 +63,13 @@ export function CertificatePanel({ student, certificates }: { student: Student; 
 						</button>
 					</div>
 				</div>
+			) : student.status === "pending" || student.status === "rejected" ? (
+				<p className="text-sm text-gray-600">Accept the student first (Decision → Accepted). The certificate can be issued when the training has finished.</p>
+			) : student.end_date && student.end_date > todayISO() ? (
+				<p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">
+					Training ends on <strong>{formatDate(student.end_date)}</strong>. The certificate can be issued from that day.
+					If the student finished early, change the end date under Decision first.
+				</p>
 			) : (
 				<form action={action} className="space-y-4">
 					<p className="text-sm text-gray-500">
@@ -64,17 +77,16 @@ export function CertificatePanel({ student, certificates }: { student: Student; 
 					</p>
 					<div className="grid gap-4 sm:grid-cols-3">
 						<Field label="Start date *"><input type="date" name="start_date" required defaultValue={student.start_date ?? ""} className={inputClass} /></Field>
-						<Field label="End date *"><input type="date" name="end_date" required defaultValue={student.end_date ?? ""} className={inputClass} /></Field>
-						<Field label="Issue date *"><input type="date" name="issued_on" required defaultValue={todayISO()} className={inputClass} /></Field>
+						<Field label="End date *"><input type="date" name="end_date" max={todayISO()} required defaultValue={student.end_date ?? ""} className={inputClass} /></Field>
+						<Field label="Issue date *"><input type="date" name="issued_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} /></Field>
 						<Field label="Remarks (printed)" className="sm:col-span-3" hint="Optional, e.g. Areas covered: solar installation, domestic wiring, maintenance.">
 							<input name="remarks" maxLength={200} className={inputClass} />
 						</Field>
 					</div>
 					<Notice result={result} />
-					<button disabled={pending || student.status === "rejected"} className={buttonClass.primary}>
+					<button disabled={pending} className={buttonClass.primary}>
 						{pending ? "Issuing…" : "Issue certificate"}
 					</button>
-					{student.status === "rejected" && <p className="text-xs text-gray-500">Change the status from "Not accepted" before issuing.</p>}
 				</form>
 			)}
 			{revoked.length > 0 && (

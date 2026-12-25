@@ -64,7 +64,7 @@ export default function PaymentsSection({ jobId, customerName, payments, account
 					</div>
 					<div className="grid gap-4 sm:grid-cols-3">
 						<Field label="Date *">
-							<input type="date" name="paid_on" required defaultValue={todayISO()} className={inputClass} />
+							<input type="date" name="paid_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} />
 						</Field>
 						<Field label={kind === "payment" ? "Amount (gross) ₦ *" : "Amount refunded ₦ *"}
 							hint={kind === "payment" ? "The full amount, before any WHT was deducted." : undefined}>

@@ -15,7 +15,7 @@ export default async function SettingsPage() {
 				<p className="hidden text-sm text-gray-500 sm:block">Fill this in once. It appears on every invoice and receipt automatically.</p>
 			</div>
 			<Card><SettingsForm settings={settings} /></Card>
-			<Card title="Signature — printed on certificates">
+			<Card title="Signature — printed on certificates, invoices and receipts">
 				{"signature_image" in settings ? (
 					<SignatureUpload current={settings.signature_image ?? ""} />
 				) : (

@@ -73,7 +73,7 @@ export default function ExpensesSection({ jobId, expenses, categories, accounts 
 					<input type="hidden" name="job_id" value={jobId} />
 					<div className="grid gap-4 sm:grid-cols-3">
 						<Field label="Date *">
-							<input type="date" name="spent_on" required defaultValue={todayISO()} className={inputClass} />
+							<input type="date" name="spent_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} />
 						</Field>
 						<Field label="Category *">
 							<select name="category_id" required defaultValue="" className={inputClass}>

@@ -47,7 +47,7 @@ export default function JobForm({ job, action, submitLabel }: Props) {
 						placeholder="e.g. Rewire 3-bedroom flat. Supply and install cable, 8-way consumer unit, sockets, lights." />
 				</Field>
 				<Field label="Quoted on">
-					<input name="quoted_on" type="date" defaultValue={job?.quoted_on ?? todayISO()} className={inputClass} />
+					<input name="quoted_on" type="date" max={todayISO()} defaultValue={job?.quoted_on ?? todayISO()} className={inputClass} />
 				</Field>
 				<Field label="Agreed price (₦)" hint={job ? undefined : "Becomes the first invoice line. You can split it into items later."}>
 					<input name="agreed_price" inputMode="decimal" defaultValue={job?.agreed_price ?? ""} className={inputClass} />
@@ -56,7 +56,7 @@ export default function JobForm({ job, action, submitLabel }: Props) {
 					<input name="started_on" type="date" defaultValue={job?.started_on ?? ""} className={inputClass} />
 				</Field>
 				<Field label="Finished">
-					<input name="finished_on" type="date" defaultValue={job?.finished_on ?? ""} className={inputClass} />
+					<input name="finished_on" type="date" max={todayISO()} defaultValue={job?.finished_on ?? ""} className={inputClass} />
 				</Field>
 				<Field label="Status">
 					<select name="status" defaultValue={job?.status ?? "quoted"} className={inputClass}>

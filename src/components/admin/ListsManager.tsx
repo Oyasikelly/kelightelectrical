@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { addCategory, saveAccount } from "@/app/admin/actions";
 import type { Account, CategoryGroup, ExpenseCategory } from "@/lib/accounting/types";
 import { Notice, buttonClass, inputClass } from "./ui";
+import { todayISO } from "@/lib/accounting/format";
 
 const KINDS = [
 	["bank", "Bank"],
@@ -53,7 +54,7 @@ function AccountRow({ a }: { a?: Account }) {
 					{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
 				</select>
 				<input name="opening_balance" inputMode="decimal" defaultValue={a?.opening_balance ?? 0} aria-label="Opening balance" className={inputClass} />
-				<input name="opening_date" type="date" defaultValue={a?.opening_date ?? ""} aria-label="Opening date" className={inputClass} />
+				<input name="opening_date" type="date" max={todayISO()} defaultValue={a?.opening_date ?? ""} aria-label="Opening date" className={inputClass} />
 				<label className="flex items-center gap-1.5 text-sm text-gray-600">
 					<input type="checkbox" name="is_business" defaultChecked={a?.is_business ?? false} /> <span className="md:hidden">Business</span>
 				</label>

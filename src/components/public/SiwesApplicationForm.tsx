@@ -20,6 +20,12 @@ export default function SiwesApplicationForm() {
 			const v = String(fd.get(k) ?? "").trim();
 			return v === "" ? null : v;
 		};
+		const start = get("start_date"), end = get("end_date");
+		if (start && end && end < start) {
+			setStatus("error");
+			setError("The expected end date is before the preferred start date. Please check both dates.");
+			return;
+		}
 		setStatus("sending");
 		setError("");
 		const { error } = await supabase.from("siwes_students").insert({

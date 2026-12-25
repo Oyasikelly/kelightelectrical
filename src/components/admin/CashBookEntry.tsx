@@ -118,7 +118,7 @@ function ExpenseForm({ accounts, categories, jobs, defaultJobId }: Props) {
 	return (
 		<form ref={f.ref} action={f.formAction} className={frame}>
 			<div className="grid gap-4 sm:grid-cols-3">
-				<Field label="Date *"><input type="date" name="spent_on" required defaultValue={todayISO()} className={inputClass} /></Field>
+				<Field label="Date *"><input type="date" name="spent_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} /></Field>
 				<Field label="Amount ₦ *"><input name="amount" inputMode="decimal" required className={inputClass} /></Field>
 				<Field label="Category *">
 					<select name="category_id" required defaultValue="" className={inputClass}>
@@ -174,7 +174,7 @@ function IncomeForm({ accounts, jobs, defaultJobId }: Props) {
 			<input type="hidden" name="kind" value="payment" />
 			<div className="grid gap-4 sm:grid-cols-3">
 				<JobSelect jobs={jobs} required defaultJobId={defaultJobId} />
-				<Field label="Date *"><input type="date" name="paid_on" required defaultValue={todayISO()} className={inputClass} /></Field>
+				<Field label="Date *"><input type="date" name="paid_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} /></Field>
 				<Field label="Amount (gross) ₦ *"><input name="gross_amount" inputMode="decimal" required className={inputClass} /></Field>
 				<Field label="WHT deducted ₦"><input name="wht_amount" inputMode="decimal" defaultValue="0" className={inputClass} /></Field>
 				<AccountSelect accounts={accounts} label="Paid into" />
@@ -202,7 +202,7 @@ function DrawingForm({ accounts }: Props) {
 	return (
 		<form ref={f.ref} action={f.formAction} className={frame}>
 			<div className="grid gap-4 sm:grid-cols-3">
-				<Field label="Date *"><input type="date" name="taken_on" required defaultValue={todayISO()} className={inputClass} /></Field>
+				<Field label="Date *"><input type="date" name="taken_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} /></Field>
 				<Field label="Amount ₦ *"><input name="amount" inputMode="decimal" required className={inputClass} /></Field>
 				<AccountSelect accounts={accounts} label="Taken from" />
 				<Field label="What it was for" className="sm:col-span-2">
@@ -222,7 +222,7 @@ function TransferForm({ accounts }: Props) {
 	return (
 		<form ref={f.ref} action={f.formAction} className={frame}>
 			<div className="grid gap-4 sm:grid-cols-3">
-				<Field label="Date *"><input type="date" name="moved_on" required defaultValue={todayISO()} className={inputClass} /></Field>
+				<Field label="Date *"><input type="date" name="moved_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} /></Field>
 				<AccountSelect accounts={accounts} name="from_account_id" label="From *" required />
 				<Field label="To *">
 					<select name="to_account_id" required defaultValue={cash?.id ?? ""} className={inputClass}>
@@ -247,7 +247,7 @@ function NotMineForm({ accounts, matters }: Props) {
 	return (
 		<form ref={f.ref} action={f.formAction} className={frame}>
 			<div className="grid gap-4 sm:grid-cols-3">
-				<Field label="Date *"><input type="date" name="occurred_on" required defaultValue={todayISO()} className={inputClass} /></Field>
+				<Field label="Date *"><input type="date" name="occurred_on" max={todayISO()} required defaultValue={todayISO()} className={inputClass} /></Field>
 				<Field label="In or out *">
 					<select name="direction" defaultValue="in" className={inputClass}>
 						<option value="in">IN — money came to me</option>

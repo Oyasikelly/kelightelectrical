@@ -3,6 +3,7 @@ import { getPayment, getSettings } from "@/lib/accounting/queries";
 import { amountInWords, formatDate, formatNaira } from "@/lib/accounting/format";
 import Letterhead from "@/components/admin/print/Letterhead";
 import PrintShell from "@/components/admin/print/PrintShell";
+import SignatureLine from "@/components/admin/print/SignatureLine";
 
 export const dynamic = "force-dynamic";
 
@@ -73,9 +74,9 @@ export default async function ReceiptPrint({ params }: { params: Promise<{ id: s
 				</tbody></table>
 			)}
 
-			<div className="mt-14 text-[12px]">
-				<p>Received by: ______________________________</p>
-				<p className="mt-1 text-gray-600">for and on behalf of {s.business_name}</p>
+			<div className="mt-12">
+				{/* No signature on a voided receipt */}
+				<SignatureLine s={s} label="Received by" sign={!p.voided} footnote={`for and on behalf of ${s.business_name}`} />
 			</div>
 			<p className="mt-10 border-t border-gray-200 pt-3 text-center text-[11px] text-gray-500">
 				This receipt acknowledges the sum stated above only.

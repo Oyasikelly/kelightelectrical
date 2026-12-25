@@ -3,6 +3,7 @@ import { getJob, getSettings } from "@/lib/accounting/queries";
 import { amountInWords, formatAmount, formatDate } from "@/lib/accounting/format";
 import Letterhead from "@/components/admin/print/Letterhead";
 import PrintShell from "@/components/admin/print/PrintShell";
+import SignatureLine from "@/components/admin/print/SignatureLine";
 
 export const dynamic = "force-dynamic";
 
@@ -98,9 +99,9 @@ export default async function InvoicePrint({ params }: { params: Promise<{ id: s
 			{s.payment_terms && <p className="mt-4 font-medium">{s.payment_terms}</p>}
 			{s.invoice_note && <p className="mt-1 text-[12px] text-gray-600">{s.invoice_note}</p>}
 
-			<div className="mt-10 flex justify-between text-[12px]">
-				<p>Prepared by: ______________________________</p>
-				<p>Date: ______________________</p>
+			<div className="mt-10 flex items-end justify-between text-[12px]">
+				<SignatureLine s={s} label="Prepared by" />
+				<p>Date: <span className="font-medium">{formatDate(job.invoice_date ?? job.quoted_on)}</span></p>
 			</div>
 			<p className="mt-8 text-center font-semibold text-[#1f3864]">Thank you for your business.</p>
 		</PrintShell>
