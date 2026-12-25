@@ -187,6 +187,13 @@ export default function Footer() {
 							className="hover:text-blue-400 transition-colors">
 							Privacy Policy
 						</Link>
+						{/* Always-visible way into the Books; /admin sends you to the login page if signed out. */}
+						<Link
+							href="/admin"
+							rel="nofollow"
+							className="hover:text-blue-400 transition-colors">
+							Admin login
+						</Link>
 					</div>
 				</div>
 			</div>
