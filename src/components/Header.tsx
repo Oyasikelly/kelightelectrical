@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import NavbarLinks from "@/lib/NavbarLinks";
+import AdminLink from "./AdminLink";
 
 export default function Header() {
 	const [mobileOpen, setMobileOpen] = useState(false);
@@ -80,6 +81,7 @@ export default function Header() {
 
 				{/* Desktop CTA */}
 				<div className="hidden lg:flex items-center gap-3">
+					<AdminLink />
 					<a
 						href="https://wa.me/2349068318254"
 						target="_blank"
@@ -89,14 +91,9 @@ export default function Header() {
 						WhatsApp
 					</a>
 					<Link
-						href="/login"
-						className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-50">
-						Sign In
-					</Link>
-					<Link
-						href="/sign-up"
+						href="/contact"
 						className="bg-blue-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm hover:bg-blue-700 transition-colors">
-						Get Started
+						Request a Quote
 					</Link>
 				</div>
 
@@ -135,6 +132,7 @@ export default function Header() {
 								);
 							})}
 							<div className="pt-3 mt-2 border-t border-gray-100 flex flex-col gap-2">
+								<AdminLink className="py-3 rounded-xl" />
 								<a
 									href="https://wa.me/2349068318254"
 									target="_blank"
@@ -143,14 +141,9 @@ export default function Header() {
 									<FaWhatsapp size={18} /> Chat on WhatsApp
 								</a>
 								<Link
-									href="/login"
-									className="px-4 py-3 rounded-xl text-sm font-medium text-gray-700 border border-gray-200 hover:bg-gray-50 transition-colors text-center">
-									Sign In
-								</Link>
-								<Link
-									href="/sign-up"
+									href="/contact"
 									className="bg-blue-600 text-white text-sm font-semibold px-4 py-3 rounded-xl text-center hover:bg-blue-700 transition-colors">
-									Get Started — It&apos;s Free
+									Request a Quote
 								</Link>
 							</div>
 						</nav>

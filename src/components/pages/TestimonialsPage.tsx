@@ -6,6 +6,7 @@ import Image from "next/image";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { FaStar, FaRegStar } from "react-icons/fa";
+import { initials, useApprovedTestimonials } from "../public/useApprovedTestimonials";
 
 const testimonials = [
   {
@@ -40,6 +41,9 @@ const testimonials = [
 ];
 
 export default function TestimonialsSection() {
+  // Real, approved testimonials replace the sample ones as soon as there is at least one.
+  const approved = useApprovedTestimonials();
+  const list = approved.length ? approved : testimonials;
   const settings = {
     dots: true,
     infinite: true,
@@ -96,7 +100,7 @@ export default function TestimonialsSection() {
       {/* Testimonials Slider */}
       <div className="mt-12">
         <Slider {...settings}>
-          {testimonials.map((testimonial, index) => (
+          {list.map((testimonial, index) => (
             <div key={index} className="p-4">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -104,13 +108,19 @@ export default function TestimonialsSection() {
                 transition={{ duration: 0.6 }}
                 className="bg-white rounded-xl shadow-md p-6 text-center transform hover:scale-105 transition-transform"
               >
-                <Image
-                  src={testimonial.image}
-                  alt={testimonial.name}
-                  width={80}
-                  height={80}
-                  className="mx-auto rounded-full mb-4 border-4 border-blue-100 shadow-sm"
-                />
+                {testimonial.image ? (
+                  <Image
+                    src={testimonial.image}
+                    alt={testimonial.name}
+                    width={80}
+                    height={80}
+                    className="mx-auto rounded-full mb-4 border-4 border-blue-100 shadow-sm"
+                  />
+                ) : (
+                  <span className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full border-4 border-blue-100 bg-blue-50 text-xl font-bold text-blue-600 shadow-sm">
+                    {initials(testimonial.name)}
+                  </span>
+                )}
                 <h4 className="text-lg font-semibold text-gray-800">
                   {testimonial.name}
                 </h4>

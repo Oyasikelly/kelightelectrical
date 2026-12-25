@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ClientInfoProvider } from "@/context/ClientInfoContext";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const geistSans = Geist({
@@ -24,9 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased relative`}>
         <GoogleAnalytics />
-        <ClientInfoProvider>
-          {children}
-        </ClientInfoProvider>
+        {children}
       </body>
     </html>
   );

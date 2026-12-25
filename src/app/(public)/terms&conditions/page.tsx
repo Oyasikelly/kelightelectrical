@@ -18,7 +18,7 @@ const TermsAndConditions = () => {
     } else {
       // Proceed with form submission or redirection
       alert("Terms accepted. Proceeding...");
-      router.push("/dashboard");
+      router.push("/");
     }
   };
 

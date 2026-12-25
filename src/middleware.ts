@@ -1,32 +1,58 @@
-import { createMiddlewareClient } from "@supabase/auth-helpers-nextjs";
 import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
 
 export async function middleware(req: NextRequest) {
-  const res = NextResponse.next();
-  const supabase = createMiddlewareClient({ req, res });
+	let res = NextResponse.next({ request: req });
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+	const supabase = createServerClient(
+		process.env.NEXT_PUBLIC_SUPABASE_URL!,
+		process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+		{
+			cookies: {
+				getAll: () => req.cookies.getAll(),
+				setAll: (list) => {
+					list.forEach(({ name, value }) => req.cookies.set(name, value));
+					res = NextResponse.next({ request: req });
+					list.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
+				},
+			},
+		}
+	);
 
-  const { pathname } = req.nextUrl;
+	// getUser() verifies the session with Supabase (getSession() only trusts the cookie).
+	const { data: { user } } = await supabase.auth.getUser();
+	const { pathname } = req.nextUrl;
+	const isLoginPage = pathname === "/admin/login";
 
-  // Protect dashboard routes — redirect unauthenticated users to /login
-  if (pathname.startsWith("/dashboard") && !session) {
-    const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
+	// Any redirect must carry the cookies Supabase just refreshed. Otherwise the browser keeps
+	// the old (already rotated) token, Supabase cancels the session, and you are signed out.
+	const redirectTo = (url: URL) => {
+		const r = NextResponse.redirect(url);
+		res.cookies.getAll().forEach((c) => r.cookies.set(c));
+		return r;
+	};
 
-  // Redirect authenticated users away from auth pages to dashboard
-  if ((pathname === "/login" || pathname === "/sign-up") && session) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
-  }
+	let isAdmin = false;
+	if (user) {
+		const { data } = await supabase.rpc("is_admin");
+		isAdmin = data === true;
+	}
 
-  return res;
+	if (!isLoginPage && !isAdmin) {
+		const url = new URL("/admin/login", req.url);
+		if (user) url.searchParams.set("error", "not-admin");
+		else url.searchParams.set("next", pathname);
+		return redirectTo(url);
+	}
+
+	if (isLoginPage && isAdmin) {
+		return redirectTo(new URL("/admin", req.url));
+	}
+
+	return res;
 }
 
 export const config = {
-  // Only run middleware on dashboard and auth routes — leave all public pages untouched
-  matcher: ["/dashboard/:path*", "/login", "/sign-up"],
+	// Only the admin area is protected — public pages are untouched.
+	matcher: ["/admin", "/admin/:path*"],
 };

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import AuthenticationForm from "./auth/AuthenticationForm";
 import Services from "./Services";
 import Testimonials from "./Testimonials";
 import BlogPostsSection from "./Blogs";
@@ -90,7 +89,6 @@ const stagger = {
 
 export default function HomeSection() {
 	const [currentSlide, setCurrentSlide] = useState(0);
-	const [isFormVisible, setFormVisible] = useState(false);
 
 	useEffect(() => {
 		const id = setInterval(() => {
@@ -107,10 +105,6 @@ export default function HomeSection() {
 		<section
 			id="home"
 			className="bg-gray-50">
-			{isFormVisible && (
-				<AuthenticationForm onClose={() => setFormVisible(false)} />
-			)}
-
 			{/* ─── Hero Slider ─── */}
 			<div className="relative h-screen min-h-[600px] max-h-[900px] overflow-hidden">
 				{/* Slides */}
@@ -150,13 +144,11 @@ export default function HomeSection() {
 									{slides[currentSlide].sub}
 								</p>
 								<div className="flex flex-wrap gap-4">
-									<motion.button
-										onClick={() => setFormVisible(true)}
-										className="bg-blue-600 text-white px-7 py-3.5 rounded-xl font-semibold shadow-lg hover:bg-blue-700 transition-colors"
-										whileHover={{ scale: 1.04 }}
-										whileTap={{ scale: 0.97 }}>
-										Sign Up Free
-									</motion.button>
+									<Link
+										href="/contact"
+										className="bg-blue-600 text-white px-7 py-3.5 rounded-xl font-semibold shadow-lg hover:bg-blue-700 transition-colors">
+										Request a Quote
+									</Link>
 									<Link
 										href="/services"
 										className="bg-white/15 backdrop-blur text-white border border-white/30 px-7 py-3.5 rounded-xl font-semibold hover:bg-white/25 transition-colors">

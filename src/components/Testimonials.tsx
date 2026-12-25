@@ -4,6 +4,7 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { FaQuoteLeft, FaStar } from "react-icons/fa";
+import { initials, useApprovedTestimonials } from "./public/useApprovedTestimonials";
 
 const testimonials = [
   {
@@ -44,6 +45,9 @@ const testimonials = [
 ];
 
 export default function TestimonialsSection() {
+  // Real, approved testimonials replace the sample ones as soon as there is at least one.
+  const approved = useApprovedTestimonials();
+  const list = approved.length ? approved : testimonials;
   const settings = {
     dots: true,
     infinite: true,
@@ -68,12 +72,13 @@ export default function TestimonialsSection() {
   return (
     <div className="mx-auto w-full max-w-7xl relative pb-10">
       <Slider {...settings} className="testimonial-slider px-4">
-        {testimonials.map((testimonial, index) => (
+        {list.map((testimonial, index) => (
           <div key={index} className="px-3 pb-8 pt-4">
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow duration-300 h-full flex flex-col relative mt-6">
               
               {/* Floating Avatar */}
               <div className="absolute -top-8 left-8 w-16 h-16 rounded-full border-4 border-white shadow-md overflow-hidden bg-gray-100">
+                {testimonial.image ? (
                 <Image
                   src={testimonial.image}
                   alt={testimonial.name}
@@ -86,6 +91,11 @@ export default function TestimonialsSection() {
                     target.src = "https://ui-avatars.com/api/?name=" + testimonial.name + "&background=EBF4FF&color=3B82F6";
                   }}
                 />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center bg-blue-50 text-lg font-bold text-blue-600">
+                    {initials(testimonial.name)}
+                  </span>
+                )}
               </div>
 
               {/* Quote Icon */}

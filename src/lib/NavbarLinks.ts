@@ -14,6 +14,10 @@ const NavBarLinks = [
 		path: "/services",
 	},
 	{
+		name: "Training",
+		path: "/industrial-training",
+	},
+	{
 		name: "Contact",
 		path: "/contact",
 	},
