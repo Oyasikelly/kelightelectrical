@@ -5,40 +5,49 @@ import { supabase } from "@/lib/supabase";
 
 export type PublicTestimonial = {
 	name: string;
-	image: string | null;
 	feedback: string;
 	role: string;
+	service: string | null;
 	rating: number;
 };
 
-/** Customer testimonials the admin has approved, newest first. Empty until loaded. */
-export function useApprovedTestimonials(limit = 30): PublicTestimonial[] {
+/**
+ * Customer testimonials the admin has approved, newest first.
+ * `loaded` is false until the first answer arrives, so pages don't flash an empty state.
+ */
+export function useApprovedTestimonials(opts: { limit?: number; service?: string } = {}) {
+	const { limit = 30, service } = opts;
 	const [items, setItems] = useState<PublicTestimonial[]>([]);
+	const [loaded, setLoaded] = useState(false);
+
 	useEffect(() => {
 		let active = true;
-		supabase
+		let q = supabase
 			.from("testimonials_public")
 			.select("name, role, service, rating, message")
 			.eq("status", "approved")
 			.order("approved_at", { ascending: false })
-			.limit(limit)
-			.then(({ data }) => {
-				if (!active || !data) return;
-				setItems(
-					data.map((t) => ({
-						name: t.name,
-						image: null,
-						feedback: t.message,
-						role: [t.role, t.service].filter(Boolean).join(" · "),
-						rating: t.rating,
-					}))
-				);
-			});
+			.limit(limit);
+		if (service) q = q.eq("service", service);
+		q.then(({ data }) => {
+			if (!active) return;
+			setItems(
+				(data ?? []).map((t) => ({
+					name: t.name,
+					feedback: t.message,
+					role: [t.role, service ? null : t.service].filter(Boolean).join(" · "),
+					service: t.service,
+					rating: t.rating,
+				}))
+			);
+			setLoaded(true);
+		});
 		return () => {
 			active = false;
 		};
-	}, [limit]);
-	return items;
+	}, [limit, service]);
+
+	return { items, loaded };
 }
 
 export function initials(name: string) {

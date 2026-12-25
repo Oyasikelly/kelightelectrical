@@ -9,6 +9,7 @@ import {
   FaCheckCircle, FaArrowLeft, FaPhoneAlt,
 } from "react-icons/fa";
 import Services from "@/lib/services";
+import ServiceTestimonials from "@/components/public/ServiceTestimonials";
 
 const iconMap = {
   FaLightbulb: <FaLightbulb className="text-yellow-400 text-5xl" />,
@@ -114,20 +115,9 @@ export default function ServicePage({ params }: { params: Promise<{ slug: string
               </div>
             </motion.div>
 
-            {/* Testimonials */}
+            {/* Testimonials — real, approved ones for this service only */}
             <motion.div variants={fadeUp}>
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">What Our Clients Say</h2>
-              <div className="grid sm:grid-cols-2 gap-6">
-                {service.testimonials.map((t: any, i: number) => (
-                  <div
-                    key={i}
-                    className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
-                  >
-                    <p className="text-gray-600 italic leading-relaxed mb-4">&ldquo;{t.text}&rdquo;</p>
-                    <p className="font-semibold text-blue-600">— {t.name}</p>
-                  </div>
-                ))}
-              </div>
+              <ServiceTestimonials service={service.title} />
             </motion.div>
           </div>
 

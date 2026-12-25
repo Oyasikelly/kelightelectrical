@@ -15,7 +15,6 @@ export type Service = {
 	priceNote: string;
 	features: string[];
 	steps: ServiceStep[];
-	testimonials: { name: string; text: string }[];
 };
 
 const Services: Service[] = [
@@ -58,16 +57,6 @@ const Services: Service[] = [
 				num: 4,
 				title: "Testing",
 				description: "All circuits and connections are tested before handover.",
-			},
-		],
-		testimonials: [
-			{
-				name: "Adaeze O.",
-				text: "Our office was transformed with the new LED lighting. Very professional team!",
-			},
-			{
-				name: "Emeka N.",
-				text: "Fast and clean installation. The smart dimmer system is exactly what we wanted.",
 			},
 		],
 	},
@@ -114,16 +103,6 @@ const Services: Service[] = [
 					"A safety check is conducted and a completion certificate is issued.",
 			},
 		],
-		testimonials: [
-			{
-				name: "Kola A.",
-				text: "They rewired our entire building safely and on time. Excellent work!",
-			},
-			{
-				name: "Blessing I.",
-				text: "Very thorough. They explained every step and left the place spotless.",
-			},
-		],
 	},
 	{
 		slug: "maintenance",
@@ -166,16 +145,6 @@ const Services: Service[] = [
 				title: "Report",
 				description:
 					"You receive a detailed health report of your electrical system.",
-			},
-		],
-		testimonials: [
-			{
-				name: "Ngozi T.",
-				text: "KelightElectrical's maintenance contract saved us from a major fault. Highly recommended.",
-			},
-			{
-				name: "David E.",
-				text: "Prompt, thorough, and very professional. Our go-to electricians.",
 			},
 		],
 	},
@@ -222,16 +191,6 @@ const Services: Service[] = [
 					"All protection devices are tested for effective operation.",
 			},
 		],
-		testimonials: [
-			{
-				name: "Funke B.",
-				text: "After a surge burned our TV, KelightElectrical installed full protection. No issues since!",
-			},
-			{
-				name: "Raymond O.",
-				text: "Professional installation of surge protectors. Peace of mind for our business.",
-			},
-		],
 	},
 	{
 		slug: "fan-installation",
@@ -271,16 +230,6 @@ const Services: Service[] = [
 				num: 4,
 				title: "Testing",
 				description: "All speeds and directions are tested before completion.",
-			},
-		],
-		testimonials: [
-			{
-				name: "Chioma P.",
-				text: "Three ceiling fans installed in one afternoon. Very efficient team!",
-			},
-			{
-				name: "Hassan M.",
-				text: "Great job replacing our old fan motor. Works like new!",
 			},
 		],
 	},
@@ -327,16 +276,6 @@ const Services: Service[] = [
 					"The socket is tested with load to confirm safe operation.",
 			},
 		],
-		testimonials: [
-			{
-				name: "Tunde A.",
-				text: "Fixed our sparking socket within an hour. Safe and reliable service.",
-			},
-			{
-				name: "Lara J.",
-				text: "They installed extra sockets in our home office. Clean and tidy work.",
-			},
-		],
 	},
 	{
 		slug: "appliance-maintenance",
@@ -378,16 +317,6 @@ const Services: Service[] = [
 				title: "Performance Check",
 				description:
 					"The appliance is run under load to verify optimal performance.",
-			},
-		],
-		testimonials: [
-			{
-				name: "Grace N.",
-				text: "Our AC unit is working better than when it was new. Excellent service!",
-			},
-			{
-				name: "Peter K.",
-				text: "Generator serviced and running perfectly. Very reasonable pricing.",
 			},
 		],
 	},
@@ -432,16 +361,6 @@ const Services: Service[] = [
 				title: "Activation",
 				description:
 					"The system is activated, monitored, and handed over with full guidance.",
-			},
-		],
-		testimonials: [
-			{
-				name: "Jessica H.",
-				text: "The solar installation was seamless and professional. We're already saving on energy bills!",
-			},
-			{
-				name: "Samuel T.",
-				text: "They explained everything clearly and delivered excellent service. The system works perfectly!",
 			},
 		],
 	},

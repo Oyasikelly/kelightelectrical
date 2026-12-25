@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { FaStar, FaCheckCircle } from "react-icons/fa";
 import { supabase } from "@/lib/supabase";
+import Services from "@/lib/services";
 
 const input =
 	"w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
 
-const SERVICES = ["Solar installation", "Power tank installation", "Wiring & rewiring", "Electrical maintenance", "Repairs", "Other"];
+// Same names as the service pages, so each service page can show its own testimonials.
+const SERVICES = [...Services.map((s) => s.title), "Power tank installation", "Other"];
 
 export default function TestimonialForm() {
 	const [rating, setRating] = useState(5);
