@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { supabase } from "@/lib/supabase";
 import { Field, buttonClass, inputClass } from "@/components/admin/ui";
+import InstallAppButton from "@/components/admin/InstallAppButton";
 
 function LoginForm() {
 	const router = useRouter();
@@ -77,6 +78,9 @@ export default function AdminLoginPage() {
 				<Suspense>
 					<LoginForm />
 				</Suspense>
+				<div className="mt-4 empty:hidden">
+					<InstallAppButton />
+				</div>
 			</div>
 		</main>
 	);

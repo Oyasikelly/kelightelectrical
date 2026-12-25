@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AdminNav from "@/components/admin/AdminNav";
+import InstallAppButton from "@/components/admin/InstallAppButton";
 import { getInboxCounts } from "@/lib/accounting/queries";
 import { signOut } from "../actions";
 
@@ -26,7 +27,10 @@ export default async function AdminPanelLayout({ children }: { children: React.R
 					</form>
 				</div>
 				<AdminNav counts={counts} />
-				<form action={signOut} className="mt-auto hidden border-t border-gray-100 p-4 lg:block">
+				<div className="px-3 pb-3 empty:hidden lg:mt-auto lg:px-4 lg:pb-0 lg:pt-3">
+					<InstallAppButton />
+				</div>
+				<form action={signOut} className="hidden border-t border-gray-100 p-4 lg:mt-3 lg:block">
 					<button className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-500 hover:bg-red-50 hover:text-red-600">
 						Sign out
 					</button>
