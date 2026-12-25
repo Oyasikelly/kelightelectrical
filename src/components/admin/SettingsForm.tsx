@@ -21,17 +21,23 @@ const FIELDS: { name: keyof BusinessSettings; label: string; hint?: string; wide
 	{ name: "invoice_note", label: "Invoice footer note", wide: true, long: true },
 ];
 
+// Only shown once migration 0004 has added these columns.
+const SIGNATORY: typeof FIELDS = [
+	{ name: "signatory_name", label: "Name under signature", hint: "Printed on certificates, under your signature." },
+	{ name: "signatory_title", label: "Title under signature", hint: "e.g. Chief Executive Officer" },
+];
+
 export default function SettingsForm({ settings }: { settings: BusinessSettings }) {
 	const [result, formAction, pending] = useActionState(saveSettings, null);
 	return (
 		<form action={formAction} className="space-y-5">
 			<div className="grid gap-4 sm:grid-cols-2">
-				{FIELDS.map((f) => (
+				{[...FIELDS, ...("signatory_name" in settings ? SIGNATORY : [])].map((f) => (
 					<Field key={f.name} label={f.label} hint={f.hint} className={f.wide ? "sm:col-span-2" : ""}>
 						{f.long ? (
-							<textarea name={f.name} rows={2} defaultValue={settings[f.name]} className={inputClass} />
+							<textarea name={f.name} rows={2} defaultValue={settings[f.name] ?? ""} className={inputClass} />
 						) : (
-							<input name={f.name} defaultValue={settings[f.name]} className={inputClass} />
+							<input name={f.name} defaultValue={settings[f.name] ?? ""} className={inputClass} />
 						)}
 					</Field>
 				))}

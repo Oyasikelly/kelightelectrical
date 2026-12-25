@@ -21,7 +21,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">Reports</h1>
-					<p className="text-sm text-gray-500">Income and expenditure for any period, the tax estimate, and the Excel file for your accountant.</p>
+					<p className="hidden text-sm text-gray-500 sm:block">Income and expenditure for any period, the tax estimate, and the Excel file for your accountant.</p>
 				</div>
 				<a href={`/admin/export?year=${exportYear}`} className={buttonClass.primary}>Download {exportYear} Excel file</a>
 			</div>

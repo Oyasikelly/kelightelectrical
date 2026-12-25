@@ -25,7 +25,7 @@ export default async function SiwesPage({ searchParams }: { searchParams: Promis
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">SIWES students</h1>
-					<p className="text-sm text-gray-500">
+					<p className="hidden text-sm text-gray-500 sm:block">
 						Applications from the <Link href="/industrial-training" target="_blank" className="text-blue-600 hover:underline">Training page</Link>.
 						Accept them, then issue a certificate when they finish.
 					</p>

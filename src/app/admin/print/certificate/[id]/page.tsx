@@ -82,8 +82,22 @@ export default async function CertificatePrint({ params }: { params: Promise<{ i
 								<p>Verification code: <span className="font-mono font-semibold text-gray-900">{cert.verification_code}</span></p>
 							</div>
 							<div className="w-[70mm] text-center text-[11px] text-gray-700">
-								<div className="mb-1 h-[14mm] border-b border-gray-500" />
-								<p className="font-semibold">Signature &amp; Stamp</p>
+								<div className="relative mb-1 h-[16mm] border-b border-gray-500">
+									{s.signature_image && (
+										// Signature from Business details (stored privately in the database, not a public file).
+										// eslint-disable-next-line @next/next/no-img-element
+										<img src={s.signature_image} alt="Signature"
+											className="absolute bottom-[-3mm] left-1/2 h-[19mm] max-w-[60mm] -translate-x-1/2 object-contain" />
+									)}
+								</div>
+								{s.signatory_name ? (
+									<>
+										<p className="font-semibold text-gray-900">{s.signatory_name}</p>
+										{s.signatory_title && <p>{s.signatory_title}</p>}
+									</>
+								) : (
+									<p className="font-semibold">{s.signature_image ? "Authorised signature" : "Signature & Stamp"}</p>
+								)}
 								<p>For: {s.business_name}</p>
 							</div>
 							<div className="flex w-[70mm] items-end justify-end gap-2 text-right text-[9px] text-gray-500">

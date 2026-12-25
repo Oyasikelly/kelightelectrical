@@ -13,12 +13,39 @@ export default async function JobsPage() {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">Jobs</h1>
-					<p className="text-sm text-gray-500">One page per job, like the Job Book. Click a job to see its money in, money out and profit.</p>
+					<p className="hidden text-sm text-gray-500 sm:block">One page per job, like the Job Book. Click a job to see its money in, money out and profit.</p>
 				</div>
 				<Link href="/admin/jobs/new" className={buttonClass.primary}>+ New job</Link>
 			</div>
 
-			<div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+			{/* Phones: one card per job */}
+			<ul className="space-y-2 sm:hidden">
+				{jobs.map(({ job, summary: s }) => {
+					const owing = s ? s.invoice_total - s.received : 0;
+					return (
+						<li key={job.id}>
+							<Link href={`/admin/jobs/${job.id}`} className="block rounded-xl border border-gray-200 bg-white p-3 shadow-sm active:bg-gray-50">
+								<div className="flex items-center justify-between gap-2">
+									<span className="font-semibold text-blue-600">{job.job_no}</span>
+									<StatusBadge status={job.status} />
+								</div>
+								<p className="mt-0.5 truncate text-sm text-gray-900">{job.customer_name}</p>
+								<div className="mt-1 flex justify-between text-xs text-gray-500">
+									<span>{formatDate(job.quoted_on)}</span>
+									<span className="tabular-nums">
+										{owing > 0.005
+											? <span className="font-semibold text-red-600">Owes ₦{formatAmount(owing)}</span>
+											: <>Profit <span className={(s?.profit ?? 0) < 0 ? "font-semibold text-red-600" : "font-semibold text-emerald-700"}>₦{formatAmount(s?.profit)}</span></>}
+									</span>
+								</div>
+							</Link>
+						</li>
+					);
+				})}
+				{jobs.length === 0 && <li className="py-8 text-center text-sm text-gray-500">No jobs yet. Create your first one.</li>}
+			</ul>
+
+			<div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm sm:block">
 				<table className="w-full text-sm">
 					<thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
 						<tr>

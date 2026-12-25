@@ -54,7 +54,7 @@ export default function CashBookEntry(props: Props) {
 					</button>
 				))}
 			</div>
-			<p className="text-sm text-gray-500">{current.hint}</p>
+			<p className={`text-xs text-gray-500 sm:text-sm ${props.only ? "hidden sm:block" : ""}`}>{current.hint}</p>
 			{tab === "expense" && <ExpenseForm {...props} />}
 			{tab === "income" && <IncomeForm {...props} />}
 			{tab === "drawing" && <DrawingForm {...props} />}
@@ -110,7 +110,7 @@ function Submit({ pending, label }: { pending: boolean; label: string }) {
 	return <button type="submit" disabled={pending} className={buttonClass.primary}>{pending ? "Saving…" : label}</button>;
 }
 
-const frame = "space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4";
+const frame = "space-y-4 sm:rounded-lg sm:border sm:border-gray-200 sm:bg-gray-50 sm:p-4";
 
 // ─── Forms ──────────────────────────────────────────────────────────────────
 function ExpenseForm({ accounts, categories, jobs, defaultJobId }: Props) {

@@ -34,7 +34,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
 				<a href={`/admin/print/invoice/${job.id}`} target="_blank" className={buttonClass.primary}>Print invoice</a>
 			</div>
 
-			<div className="grid gap-6 lg:grid-cols-3">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
 				<div className="space-y-6 lg:col-span-2">
 					<Card title="Job details"><JobDetails job={job} /></Card>
 

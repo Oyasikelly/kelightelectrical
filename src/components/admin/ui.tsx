@@ -28,12 +28,12 @@ export function Card({ title, actions, children, className = "" }: {
 	return (
 		<section className={`rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}>
 			{(title || actions) && (
-				<header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
+				<header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 sm:px-5">
 					{title && <h2 className="text-base font-semibold text-gray-900">{title}</h2>}
 					{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
 				</header>
 			)}
-			<div className="p-5">{children}</div>
+			<div className="p-4 sm:p-5">{children}</div>
 		</section>
 	);
 }
@@ -61,9 +61,9 @@ export function Stat({ label, value, tone = "default", sub }: {
 }) {
 	const color = tone === "good" ? "text-emerald-600" : tone === "bad" ? "text-red-600" : "text-gray-900";
 	return (
-		<div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-			<p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-			<p className={`mt-1 text-2xl font-bold tabular-nums ${color}`}>{value}</p>
+		<div className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+			<p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 sm:text-xs">{label}</p>
+			<p className={`mt-1 break-words text-lg font-bold tabular-nums sm:text-2xl ${color}`}>{value}</p>
 			{sub && <p className="mt-0.5 text-xs text-gray-400">{sub}</p>}
 		</div>
 	);

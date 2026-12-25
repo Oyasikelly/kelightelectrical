@@ -32,7 +32,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
 		<div className="mx-auto max-w-6xl space-y-5">
 			<div>
 				<h1 className="text-2xl font-bold text-gray-900">Ledger</h1>
-				<p className="text-sm text-gray-500">Every movement through one account, with a running balance.</p>
+				<p className="hidden text-sm text-gray-500 sm:block">Every movement through one account, with a running balance.</p>
 			</div>
 
 			<div className="flex flex-wrap gap-2">

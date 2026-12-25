@@ -19,7 +19,7 @@ export default async function TestimonialsAdminPage() {
 		<div className="mx-auto max-w-4xl space-y-6">
 			<div>
 				<h1 className="text-2xl font-bold text-gray-900">Testimonials</h1>
-				<p className="text-sm text-gray-500">
+				<p className="hidden text-sm text-gray-500 sm:block">
 					Customers submit these on the <Link href="/testimonials#share" target="_blank" className="text-blue-600 hover:underline">Testimonials page</Link>.
 					Nothing appears on the website until you approve it.
 				</p>

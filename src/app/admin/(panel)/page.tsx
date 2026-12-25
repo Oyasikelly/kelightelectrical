@@ -23,7 +23,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">Overview</h1>
-					<p className="text-sm text-gray-500">Income and expenses for {year}, worked out from your jobs, payments and expenses.</p>
+					<p className="hidden text-sm text-gray-500 sm:block">Income and expenses for {year}, worked out from your jobs, payments and expenses.</p>
 				</div>
 				<div className="flex items-center gap-2">
 					<Link href={`/admin?year=${year - 1}`} className={buttonClass.secondary}>← {year - 1}</Link>
@@ -56,17 +56,17 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 					sub={`${owing.length} unpaid job${owing.length === 1 ? "" : "s"}`} />
 			</div>
 
-			<div className="grid gap-6 lg:grid-cols-5">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-5 [&>*]:min-w-0">
 				<Card title={`Monthly summary — ${year}`} className="lg:col-span-3">
 					<div className="-mx-5 -my-5 overflow-x-auto">
 						<table className="w-full text-sm">
 							<thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
 								<tr>
-									<th className="px-5 py-2 text-left font-medium">Month</th>
+									<th className="px-4 py-2 text-left font-medium sm:px-5">Month</th>
 									<th className="px-3 py-2 text-right font-medium">Income (₦)</th>
 									<th className="px-3 py-2 text-right font-medium">Expenses (₦)</th>
 									<th className="px-3 py-2 text-right font-medium">Profit (₦)</th>
-									<th className="px-5 py-2 text-right font-medium">WHT (₦)</th>
+									<th className="hidden px-5 py-2 text-right font-medium sm:table-cell">WHT (₦)</th>
 								</tr>
 							</thead>
 							<tbody className="divide-y divide-gray-100 tabular-nums">
@@ -75,11 +75,11 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 									const empty = !m.income && !m.expenses;
 									return (
 										<tr key={i} className={empty ? "text-gray-300" : "text-gray-800"}>
-											<td className="px-5 py-2">{MONTHS[i]}</td>
+											<td className="px-4 py-2 sm:px-5"><span className="sm:hidden">{MONTHS[i].slice(0, 3)}</span><span className="hidden sm:inline">{MONTHS[i]}</span></td>
 											<td className="px-3 py-2 text-right">{formatAmount(m.income)}</td>
 											<td className="px-3 py-2 text-right">{formatAmount(m.expenses)}</td>
 											<td className={`px-3 py-2 text-right ${!empty && p < 0 ? "text-red-600" : ""}`}>{formatAmount(p)}</td>
-											<td className="px-5 py-2 text-right">{formatAmount(m.wht)}</td>
+											<td className="hidden px-5 py-2 text-right sm:table-cell">{formatAmount(m.wht)}</td>
 										</tr>
 									);
 								})}
@@ -90,7 +90,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 									<td className="px-3 py-2 text-right">{formatAmount(total.income)}</td>
 									<td className="px-3 py-2 text-right">{formatAmount(total.expenses)}</td>
 									<td className="px-3 py-2 text-right">{formatAmount(profit)}</td>
-									<td className="px-5 py-2 text-right">{formatAmount(total.wht)}</td>
+									<td className="hidden px-5 py-2 text-right sm:table-cell">{formatAmount(total.wht)}</td>
 								</tr>
 							</tfoot>
 						</table>

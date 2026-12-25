@@ -55,6 +55,8 @@ export async function saveSettings(_: ActionResult | null, fd: FormData): Promis
 		];
 		const row: Record<string, string> = {};
 		for (const f of fields) row[f] = String(fd.get(f) ?? "").trim();
+		// Signatory fields exist only after migration 0004; send them only when the form has them.
+		for (const f of ["signatory_name", "signatory_title"]) if (fd.has(f)) row[f] = String(fd.get(f) ?? "").trim();
 		check(await supabase.from("business_settings").update({ ...row, updated_at: new Date().toISOString() }).eq("id", 1));
 		revalidatePath("/admin", "layout");
 		return "Business details saved.";
@@ -464,5 +466,21 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
 		revalidatePath("/admin", "layout");
 		revalidatePath("/", "layout");
 		return "Deleted.";
+	});
+}
+
+// ─── Signature (certificates) ────────────────────────────────────────────────
+export async function saveSignature(dataUrl: string): Promise<ActionResult> {
+	return run(async () => {
+		const { supabase } = await requireAdmin();
+		if (dataUrl !== "" && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) throw new Error("That is not a valid signature image.");
+		if (dataUrl.length > 400_000) throw new Error("The signature image is too large. Try a closer, cropped photo.");
+		const { error } = await supabase.from("business_settings").update({ signature_image: dataUrl }).eq("id", 1);
+		if (error) {
+			if (/signature_image/.test(error.message)) throw new Error("Run migration 0004_signature.sql in Supabase first.");
+			throw new Error(error.message);
+		}
+		revalidatePath("/admin", "layout");
+		return dataUrl ? "Signature saved. It will appear on certificates." : "Signature removed.";
 	});
 }

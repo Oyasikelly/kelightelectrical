@@ -25,6 +25,9 @@ export type BusinessSettings = {
 	account_number: string;
 	payment_terms: string;
 	invoice_note: string;
+	signature_image?: string;   // added in migration 0004
+	signatory_name?: string;
+	signatory_title?: string;
 };
 
 export type Account = {

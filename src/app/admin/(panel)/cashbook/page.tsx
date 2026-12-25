@@ -30,7 +30,7 @@ export default async function CashBookPage({ searchParams }: { searchParams: Pro
 		<div className="mx-auto max-w-6xl space-y-6">
 			<div>
 				<h1 className="text-2xl font-bold text-gray-900">Cash book</h1>
-				<p className="text-sm text-gray-500">
+				<p className="hidden text-sm text-gray-500 sm:block">
 					One line per money movement, written straight away. Choose what kind of line it is, and it goes in the right place in the books.
 				</p>
 			</div>

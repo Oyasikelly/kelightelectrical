@@ -43,7 +43,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
 		<div className="mx-auto max-w-6xl space-y-6">
 			<div>
 				<h1 className="text-2xl font-bold text-gray-900">Expenses</h1>
-				<p className="text-sm text-gray-500">Every naira the business spends: job costs and general running costs. Full amounts are shown; HALF BIZ lines count at 50% in profit.</p>
+				<p className="hidden text-sm text-gray-500 sm:block">Every naira the business spends: job costs and general running costs. Full amounts are shown; HALF BIZ lines count at 50% in profit.</p>
 			</div>
 
 			<Card title="New expense">
@@ -59,7 +59,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
 				<PeriodNav base="/admin/expenses" period={period} extra={extra} />
 			</div>
 
-			<div className="grid gap-6 lg:grid-cols-4">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-4 [&>*]:min-w-0">
 				<Card title="By category" className="lg:col-span-1">
 					<ul className="space-y-1 text-sm">
 						{[...byCategory.entries()].sort((a, b) => b[1] - a[1]).map(([name, amt]) => (

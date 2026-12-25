@@ -28,13 +28,30 @@ const SOURCE_STYLE: Record<string, string> = {
 
 export default function EntriesTable({ entries, accounts, openingBalance, showAccount = true, fixAccounts = false }: Props) {
 	const accountName = (id: number | null) => accounts.find((a) => a.id === id)?.name;
-	let running = openingBalance ?? 0;
 	const withBalance = openingBalance !== undefined;
+	let running = openingBalance ?? 0;
+	const rows = entries.map((e) => ({ e, balance: (running += Number(e.amount)) }));
 
 	if (!entries.length) return <p className="py-6 text-center text-sm text-gray-500">Nothing recorded for this period.</p>;
 
 	return (
-		<div className="overflow-x-auto">
+		<>
+		{/* Phones: one simple line per entry */}
+		<ul className="divide-y divide-gray-100 sm:hidden">
+			{withBalance && (
+				<li className="flex justify-between bg-gray-50 px-4 py-2 text-sm text-gray-500">
+					<span>Brought forward</span>
+					<span className="font-semibold tabular-nums text-gray-900">{formatAmount(openingBalance)}</span>
+				</li>
+			)}
+			{rows.map(({ e, balance }) => (
+				<MobileRow key={`m-${e.source}-${e.id}-${e.amount}`} e={e} accounts={accounts} account={accountName(e.account_id)}
+					balance={withBalance ? balance : undefined} showAccount={showAccount} fixAccounts={fixAccounts} />
+			))}
+		</ul>
+
+		{/* Tablets and computers: the full table */}
+		<div className="hidden overflow-x-auto sm:block">
 			<table className="w-full min-w-[720px] text-sm">
 				<thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
 					<tr>
@@ -57,16 +74,84 @@ export default function EntriesTable({ entries, accounts, openingBalance, showAc
 							<td />
 						</tr>
 					)}
-					{entries.map((e) => {
-						running += Number(e.amount);
-						return (
-							<Row key={`${e.source}-${e.id}-${e.amount}`} e={e} accounts={accounts} account={accountName(e.account_id)}
-								balance={withBalance ? running : undefined} showAccount={showAccount} fixAccounts={fixAccounts} />
-						);
-					})}
+					{rows.map(({ e, balance }) => (
+						<Row key={`${e.source}-${e.id}-${e.amount}`} e={e} accounts={accounts} account={accountName(e.account_id)}
+							balance={withBalance ? balance : undefined} showAccount={showAccount} fixAccounts={fixAccounts} />
+					))}
 				</tbody>
 			</table>
 		</div>
+		</>
+	);
+}
+
+type RowProps = {
+	e: LedgerEntry;
+	accounts: Account[];
+	account?: string;
+	balance?: number;
+	showAccount: boolean;
+	fixAccounts: boolean;
+};
+
+/** Delete / fill-in-account actions shared by the table row and the phone row. */
+function useEntryActions(e: LedgerEntry, fixAccounts: boolean) {
+	const [pending, startTransition] = useTransition();
+	const [error, setError] = useState<string | null>(null);
+	const act = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
+		startTransition(async () => {
+			const r = await fn();
+			setError(r.ok ? null : r.error ?? "Failed.");
+		});
+	return {
+		pending,
+		error,
+		canDelete: e.source !== "payment",
+		canFix: fixAccounts && e.account_id == null && e.source !== "transfer",
+		remove: () => {
+			const what = e.source === "transfer" ? "this transfer (both sides, and any charge on it)" : `"${e.description}"`;
+			if (window.confirm(`Delete ${what}?`)) act(() => deleteEntry(e.source, e.id));
+		},
+		setAccount: (id: number) => act(() => setEntryAccount(e.source, e.id, id)),
+	};
+}
+
+function MobileRow({ e, accounts, account, balance, showAccount, fixAccounts }: RowProps) {
+	const a = useEntryActions(e, fixAccounts);
+	const amount = Number(e.amount);
+	return (
+		<li className={`px-4 py-3 ${a.pending ? "opacity-50" : ""}`}>
+			<div className="flex items-start justify-between gap-3">
+				<p className="min-w-0 text-sm font-medium text-gray-900">{e.description}</p>
+				<p className={`shrink-0 text-sm font-semibold tabular-nums ${amount > 0 ? "text-emerald-700" : "text-gray-900"}`}>
+					{amount > 0 ? "+" : "−"}{formatAmount(Math.abs(amount))}
+				</p>
+			</div>
+			<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+				<span className="tabular-nums">{formatDate(e.entry_date)}</span>
+				<span className={`rounded px-1.5 py-0.5 font-medium ${SOURCE_STYLE[e.source]}`}>{SOURCE_LABEL[e.source]}</span>
+				{e.job_id && <Link href={`/admin/jobs/${e.job_id}`} className="font-medium text-blue-600">{e.job_no}</Link>}
+				{e.reference === "NO RCPT" && <span className="font-semibold text-amber-700">NO RCPT</span>}
+				{showAccount && !a.canFix && <span>{account ?? <span className="font-medium text-amber-700">No account</span>}</span>}
+				{balance !== undefined && <span className="ml-auto tabular-nums">Bal. {formatAmount(balance)}</span>}
+			</div>
+			{(a.canFix || a.canDelete) && (
+				<div className="mt-2 flex items-center gap-2">
+					{a.canFix && (
+						<select defaultValue="" disabled={a.pending} aria-label="Account"
+							className={`${inputClass} py-1.5 text-xs`}
+							onChange={(ev) => ev.target.value && a.setAccount(Number(ev.target.value))}>
+							<option value="">Which account? (not recorded)</option>
+							{accounts.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+						</select>
+					)}
+					{a.canDelete && (
+						<button type="button" onClick={a.remove} disabled={a.pending} className={`${buttonClass.danger} ml-auto`}>Delete</button>
+					)}
+				</div>
+			)}
+			{a.error && <p className="mt-1 text-xs text-red-600">{a.error}</p>}
+		</li>
 	);
 }
 

@@ -26,7 +26,7 @@ export default async function NotMinePage() {
 		<div className="mx-auto max-w-5xl space-y-6">
 			<div>
 				<h1 className="text-2xl font-bold text-gray-900">Money that is not mine</h1>
-				<p className="text-sm text-gray-500">
+				<p className="hidden text-sm text-gray-500 sm:block">
 					Loans, group money, money paid through you for someone else. It never counts as income or expense. Record both halves
 					(IN and OUT) under the same matter, name the POS agent, and mark it CLEARED when it is settled.
 				</p>

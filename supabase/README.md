@@ -6,6 +6,7 @@ Do these once, in order, in the Supabase dashboard for this project.
 SQL Editor → New query → paste all of `migrations/0001_accounting.sql` → **Run**.
 Then do the same with `migrations/0002_ledger.sql` (ledger and opening balances),
 then `migrations/0003_siwes_testimonials.sql` (SIWES applications and public testimonials).
+then `migrations/0004_signature.sql` (your signature on certificates).
 
 Already ran the earlier ones? Just run the ones you haven't. All of them are safe to run again.
 
